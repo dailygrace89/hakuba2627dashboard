@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hakuba 2026–2027 Season Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, #0c4a6e, #1e293b);
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: #bae6fd;
+      margin-top: 2px;
+    }
+    .rate-pill {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid #38bdf855;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .rate-pill input {
+      width: 52px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-align: right;
+      padding: 0 2px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-secondary {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      width: auto;
+    }
+    .list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+    .item-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--card-alt);
+      color: var(--accent);
+      margin-right: 4px;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 22px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+    /* Packing Accordion */
+    .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-alt);
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .cat-body { display: none; margin-bottom: 12px; }
+    .cat-body.open { display: block; }
+    .pack-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 6px;
+    }
+    .pack-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+      flex-shrink: 0;
+    }
+    .pack-row.packed .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    /* Bar Chart */
+    .bar-wrap { margin-top: 8px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .backup-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    /* Custom Modal (Safe on all iOS browsers) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>Hakuba 2026–2027</h1>
+      <div class="subtitle">Instructor Season Dashboard</div>
+    </div>
+    <div class="rate-pill" title="HKD to JPY Exchange Rate">
+      <span>1 HKD = ¥</span>
+      <input type="number" id="fxRateInput" step="any" value="20.51" aria-label="HKD to JPY Rate" />
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('lessons', this)">Lessons</button>
+    <button class="tab-btn" onclick="switchTab('packing', this)">Packing</button>
+    <button class="tab-btn" onclick="switchTab('finances', this)">Finances</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= LESSONS TAB ================= -->
+  <section id="tab-lessons" class="section active">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Lessons</div>
+        <div class="kpi-val" id="kpiLessonCount">0</div>
+        <div class="kpi-sub">Booked sessions</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Students</div>
+        <div class="kpi-val" id="kpiStudentCount">0</div>
+        <div class="kpi-sub">Across all levels</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Client Fees</div>
+        <div class="kpi-val" id="kpiClientFees">¥0</div>
+        <div class="kpi-sub">Gross lesson value</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Instructor Pay</div>
+        <div class="kpi-val green" id="kpiInstructorPay">¥0</div>
+        <div class="kpi-sub" id="kpiPayHkd">≈ HK$0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Add Lesson Booking</h2>
+      <form id="lessonForm" class="form-grid">
+        <div>
+          <label>Date</label>
+          <input type="date" id="lDate" required />
+        </div>
+        <div>
+          <label>Lesson Product</label>
+          <select id="lProduct">
+            <option value="FDP (Full Day Private)">FDP (Full Day Private)</option>
+            <option value="HDP (Half Day Private)">HDP (Half Day Private)</option>
+            <option value="EBP+ (Early Bird Private Plus)">EBP+ (Early Bird Private Plus)</option>
+            <option value="Group Lesson">Group Lesson</option>
+            <option value="Kids / Family Private">Kids / Family Private</option>
+          </select>
+        </div>
+        <div>
+          <label>Hakuba Skill Level (1–6)</label>
+          <select id="lLevel">
+            <option value="Level 1 — First Timer">Level 1 — First Timer</option>
+            <option value="Level 2 — Novice (Wedge)">Level 2 — Novice (Wedge)</option>
+            <option value="Level 3 — Intermediate (Wedge Parallel)">Level 3 — Intermediate (Wedge Parallel)</option>
+            <option value="Level 4 — High Intermediate (Parallel)">Level 4 — High Intermediate (Parallel)</option>
+            <option value="Level 5 — Advanced (All-Mountain)">Level 5 — Advanced (All-Mountain)</option>
+            <option value="Level 6 — Expert / Off-Piste & Tree">Level 6 — Expert / Off-Piste & Tree</option>
+          </select>
+        </div>
+        <div>
+          <label>Students</label>
+          <input type="number" id="lStudents" min="1" step="1" value="1" required />
+        </div>
+        <div>
+          <label>Lesson Fee (JPY)</label>
+          <input type="number" id="lFee" step="any" placeholder="e.g. 65000" required />
+        </div>
+        <div>
+          <label>My Instructor Pay (JPY)</label>
+          <input type="number" id="lPay" step="any" placeholder="e.g. 24500" required />
+        </div>
+        <div class="full">
+          <label>Client / Resort / Notes</label>
+          <input type="text" id="lNotes" placeholder="e.g. Iimori base, family of 3, TRZ check" />
+        </div>
+        <div class="full">
+          <button type="submit" class="btn">+ Save Lesson</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Lesson Schedule</h2>
+      <div id="lessonList"></div>
+    </div>
+  </section>
+
+  <!-- ================= PACKING TAB ================= -->
+  <section id="tab-packing" class="section">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Packed Progress</div>
+        <div class="kpi-val green" id="kpiPackPct">0%</div>
+        <div class="kpi-sub" id="kpiPackCount">0 / 0 items</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Luggage Limit</div>
+        <div class="kpi-val">69 kg</div>
+        <div class="kpi-sub">Seasonal allowance</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Add Packing Item</h2>
+      <form id="packingForm" class="form-grid">
+        <div>
+          <label>Category</label>
+          <select id="pCat">
+            <option value="Technical Ski Gear">Technical Ski Gear</option>
+            <option value="Off-Snow & Winter Fashion">Off-Snow & Winter Fashion</option>
+            <option value="Electronics & Film Photography">Electronics & Film Photography</option>
+            <option value="Documents & Toiletries">Documents & Toiletries</option>
+          </select>
+        </div>
+        <div>
+          <label>Quantity</label>
+          <input type="number" id="pQty" min="1" step="1" value="1" required />
+        </div>
+        <div class="full">
+          <label>Item Name</label>
+          <input type="text" id="pName" placeholder="e.g. MAMMUT Barryvox S, 35mm film rolls" required />
+        </div>
+        <div class="full">
+          <label>Notes (optional)</label>
+          <input type="text" id="pNote" placeholder="e.g. Ski bag, DIN checked, carry-on" />
+        </div>
+        <div class="full">
+          <button type="submit" class="btn">+ Add to Packing List</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Checklist by Category</h2>
+      <div id="packingCategories"></div>
+    </div>
+  </section>
+
+  <!-- ================= FINANCES TAB ================= -->
+  <section id="tab-finances" class="section">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Income</div>
+        <div class="kpi-val green" id="kpiIncome">¥0</div>
+        <div class="kpi-sub" id="kpiIncomeHkd">≈ HK$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Expenses</div>
+        <div class="kpi-val red" id="kpiExpense">¥0</div>
+        <div class="kpi-sub" id="kpiExpenseHkd">≈ HK$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Net Cash Flow</div>
+        <div class="kpi-val" id="kpiNet">¥0</div>
+        <div class="kpi-sub" id="kpiNetHkd">≈ HK$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Entries</div>
+        <div class="kpi-val" id="kpiTxCount">0</div>
+        <div class="kpi-sub">All currencies</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cash Flow Overview (JPY Equivalent)</h2>
+      <div class="bar-wrap">
+        <div class="bar-row">
+          <div class="bar-label"><span>Income</span><span id="barIncLabel">¥0</span></div>
+          <div class="bar-track"><div id="barIncFill" class="bar-fill" style="width:0%;background:var(--green);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Expenses</span><span id="barExpLabel">¥0</span></div>
+          <div class="bar-track"><div id="barExpFill" class="bar-fill" style="width:0%;background:var(--red);"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Log Transaction</h2>
+      <form id="financeForm" class="form-grid">
+        <div>
+          <label>Date</label>
+          <input type="date" id="fDate" required />
+        </div>
+        <div>
+          <label>Type</label>
+          <select id="fType">
+            <option value="expense">Expense (-)</option>
+            <option value="income">Income (+)</option>
+          </select>
+        </div>
+        <div>
+          <label>Currency</label>
+          <select id="fCurrency">
+            <option value="JPY">JPY (¥)</option>
+            <option value="HKD">HKD (HK$)</option>
+          </select>
+        </div>
+        <div>
+          <label>Amount (Exact)</label>
+          <input type="number" id="fAmount" step="any" placeholder="e.g. 157580" required />
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="fCategory">
+            <option value="Instructor Pay">Instructor Pay</option>
+            <option value="Accommodation & Rent">Accommodation & Rent</option>
+            <option value="Car / Shaken / Fuel">Car / Shaken / Fuel</option>
+            <option value="Ski Gear & Kanda">Ski Gear & Kanda</option>
+            <option value="Flights & Shinkansen">Flights & Shinkansen</option>
+            <option value="Food & Groceries">Food & Groceries</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label>JPY Equivalent Preview</label>
+          <input type="text" id="fPreview" readonly value="¥0" />
+        </div>
+        <div class="full">
+          <label>Description</label>
+          <input type="text" id="fDesc" placeholder="e.g. Shaken inspection, Narita-Nagano Shinkansen" required />
+        </div>
+        <div class="full">
+          <button type="submit" class="btn">+ Add Transaction</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Ledger</h2>
+      <div class="filter-row">
+        <button class="chip active" onclick="setFinFilter('all', this)">All</button>
+        <button class="chip" onclick="setFinFilter('income', this)">Income</button>
+        <button class="chip" onclick="setFinFilter('expense', this)">Expenses</button>
+        <button class="chip" onclick="setFinFilter('JPY', this)">JPY Only</button>
+        <button class="chip" onclick="setFinFilter('HKD', this)">HKD Only</button>
+      </div>
+      <div id="financeList"></div>
+    </div>
+  </section>
+
+  <!-- ================= DATA & BACKUP CONTROLS ================= -->
+  <div class="card">
+    <h2>Data Backup & Safety</h2>
+    <div class="backup-bar">
+      <button type="button" class="btn btn-secondary btn-sm" style="width:100%" onclick="exportBackup()">Export JSON</button>
+      <button type="button" class="btn btn-secondary btn-sm" style="width:100%" onclick="document.getElementById('importFile').click()">Import JSON</button>
+      <button type="button" class="btn btn-danger btn-sm" style="width:100%" onclick="openResetModal()">Reset All</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
+  </div>
+</main>
+
+<!-- Safe Custom Confirmation Modal -->
+<div id="resetModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;font-size:1rem;">Clear All Dashboard Data?</h3>
+    <p style="margin:0;font-size:0.84rem;color:var(--muted);line-height:1.45;">
+      This will permanently erase all lessons, packing items, and financial entries stored in this browser. Export a JSON backup first if you want to keep a copy.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeResetModal()">Cancel</button>
+      <button type="button" class="btn btn-danger" onclick="confirmResetAll()">Yes, Clear All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Locked LocalStorage Keys (Never rename across updates)
+  const KEYS = {
+    lessons: 'hakuba_2627_lessons',
+    packing: 'hakuba_2627_packing',
+    finances: 'hakuba_2627_finances',
+    rate: 'hakuba_2627_rate'
+  };
+
+  const PACKING_CATEGORIES = [
+    'Technical Ski Gear',
+    'Off-Snow & Winter Fashion',
+    'Electronics & Film Photography',
+    'Documents & Toiletries'
+  ];
+
+  let lessons = JSON.parse(localStorage.getItem(KEYS.lessons) || '[]');
+  let packing = JSON.parse(localStorage.getItem(KEYS.packing) || '[]');
+  let finances = JSON.parse(localStorage.getItem(KEYS.finances) || '[]');
+  let fxRate = parseFloat(localStorage.getItem(KEYS.rate)) || 20.51;
+  let finFilter = 'all';
+  let openCats = {
+    'Technical Ski Gear': true,
+    'Off-Snow & Winter Fashion': false,
+    'Electronics & Film Photography': false,
+    'Documents & Toiletries': false
+  };
+
+  // Init dates & rate
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('lDate').value = todayStr;
+  document.getElementById('fDate').value = todayStr;
+  const fxInput = document.getElementById('fxRateInput');
+  fxInput.value = fxRate;
+
+  fxInput.addEventListener('input', () => {
+    const val = parseFloat(fxInput.value);
+    if (val > 0) {
+      fxRate = val;
+      localStorage.setItem(KEYS.rate, String(fxRate));
+      updatePreview();
+      renderAll();
+    }
+  });
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function fmtJpy(n) {
+    return '¥' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function fmtHkd(jpy) {
+    return '≈ HK$' + (jpy / fxRate).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function saveAll() {
+    localStorage.setItem(KEYS.lessons, JSON.stringify(lessons));
+    localStorage.setItem(KEYS.packing, JSON.stringify(packing));
+    localStorage.setItem(KEYS.finances, JSON.stringify(finances));
+  }
+
+  // ---------------- LESSONS ----------------
+  document.getElementById('lessonForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    lessons.unshift({
+      id: Date.now(),
+      date: document.getElementById('lDate').value,
+      product: document.getElementById('lProduct').value,
+      level: document.getElementById('lLevel').value,
+      students: parseInt(document.getElementById('lStudents').value, 10) || 1,
+      fee: parseFloat(document.getElementById('lFee').value) || 0,
+      pay: parseFloat(document.getElementById('lPay').value) || 0,
+      notes: document.getElementById('lNotes').value.trim()
+    });
+    saveAll();
+    e.target.reset();
+    document.getElementById('lDate').value = todayStr;
+    document.getElementById('lStudents').value = 1;
+    renderLessons();
+  });
+
+  function deleteLesson(id) {
+    lessons = lessons.filter(item => item.id !== id);
+    saveAll();
+    renderLessons();
+  }
+
+  function renderLessons() {
+    const totalStudents = lessons.reduce((s, l) => s + l.students, 0);
+    const totalFees = lessons.reduce((s, l) => s + l.fee, 0);
+    const totalPay = lessons.reduce((s, l) => s + l.pay, 0);
+
+    document.getElementById('kpiLessonCount').textContent = lessons.length;
+    document.getElementById('kpiStudentCount').textContent = totalStudents;
+    document.getElementById('kpiClientFees').textContent = fmtJpy(totalFees);
+    document.getElementById('kpiInstructorPay').textContent = fmtJpy(totalPay);
+    document.getElementById('kpiPayHkd').textContent = fmtHkd(totalPay);
+
+    const listEl = document.getElementById('lessonList');
+    if (!lessons.length) {
+      listEl.innerHTML = '<div class="empty-state">No lessons logged yet. Add your first Hakuba booking above.</div>';
+      return;
+    }
+
+    listEl.innerHTML = lessons.map(l => `
+      <div class="list-item">
+        <div class="item-main">
+          <div class="item-title"><span class="badge">${l.date}</span>${escapeHtml(l.product)}</div>
+          <div class="item-meta">
+            ${escapeHtml(l.level)} · ${l.students} student${l.students > 1 ? 's' : ''}<br/>
+            Fee: ${fmtJpy(l.fee)} · <strong class="green">Pay: ${fmtJpy(l.pay)}</strong>
+            ${l.notes ? '<br/>Note: ' + escapeHtml(l.notes) : ''}
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteLesson(${l.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  // ---------------- PACKING ----------------
+  document.getElementById('packingForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cat = document.getElementById('pCat').value;
+    packing.push({
+      id: Date.now(),
+      category: cat,
+      qty: parseInt(document.getElementById('pQty').value, 10) || 1,
+      name: document.getElementById('pName').value.trim(),
+      note: document.getElementById('pNote').value.trim(),
+      packed: false
+    });
+    openCats[cat] = true;
+    saveAll();
+    e.target.reset();
+    document.getElementById('pCat').value = cat;
+    document.getElementById('pQty').value = 1;
+    renderPacking();
+  });
+
+  function togglePack(id) {
+    packing = packing.map(p => p.id === id ? { ...p, packed: !p.packed } : p);
+    saveAll();
+    renderPacking();
+  }
+
+  function deletePack(id) {
+    packing = packing.filter(p => p.id !== id);
+    saveAll();
+    renderPacking();
+  }
+
+  function toggleCat(cat) {
+    openCats[cat] = !openCats[cat];
+    renderPacking();
+  }
+
+  function renderPacking() {
+    const total = packing.length;
+    const packed = packing.filter(p => p.packed).length;
+    const pct = total ? Math.round((packed / total) * 100) : 0;
+
+    document.getElementById('kpiPackPct').textContent = pct + '%';
+    document.getElementById('kpiPackCount').textContent = `${packed} / ${total} items`;
+
+    const container = document.getElementById('packingCategories');
+    container.innerHTML = PACKING_CATEGORIES.map(cat => {
+      const items = packing.filter(p => p.category === cat);
+      const catPacked = items.filter(p => p.packed).length;
+      const isOpen = !!openCats[cat];
+
+      const rowsHtml = items.length
+        ? items.map(p => `
+            <div class="pack-row ${p.packed ? 'packed' : ''}">
+              <input type="checkbox" ${p.packed ? 'checked' : ''} onchange="togglePack(${p.id})" />
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(p.name)} <span class="badge">×${p.qty}</span></div>
+                ${p.note ? `<div class="item-meta">${escapeHtml(p.note)}</div>` : ''}
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deletePack(${p.id})">✕</button>
+            </div>
+          `).join('')
+        : '<div class="empty-state" style="padding:12px;">No items in this category yet.</div>';
+
+      return `
+        <div>
+          <div class="cat-header" onclick="toggleCat('${cat.replace(/'/g, "\\'")}')">
+            <span>${isOpen ? '▾' : '▸'} ${cat}</span>
+            <span style="font-size:0.78rem;color:var(--muted);">${catPacked}/${items.length}</span>
+          </div>
+          <div class="cat-body ${isOpen ? 'open' : ''}">${rowsHtml}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---------------- FINANCES ----------------
+  function toJpy(amount, currency) {
+    return currency === 'HKD' ? amount * fxRate : amount;
+  }
+
+  function updatePreview() {
+    const amt = parseFloat(document.getElementById('fAmount').value) || 0;
+    const cur = document.getElementById('fCurrency').value;
+    document.getElementById('fPreview').value = fmtJpy(toJpy(amt, cur));
+  }
+
+  document.getElementById('fAmount').addEventListener('input', updatePreview);
+  document.getElementById('fCurrency').addEventListener('change', updatePreview);
+
+  document.getElementById('financeForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    finances.unshift({
+      id: Date.now(),
+      date: document.getElementById('fDate').value,
+      type: document.getElementById('fType').value,
+      currency: document.getElementById('fCurrency').value,
+      amount: parseFloat(document.getElementById('fAmount').value) || 0,
+      category: document.getElementById('fCategory').value,
+      desc: document.getElementById('fDesc').value.trim()
+    });
+    saveAll();
+    e.target.reset();
+    document.getElementById('fDate').value = todayStr;
+    updatePreview();
+    renderFinances();
+  });
+
+  function setFinFilter(filter, btn) {
+    finFilter = filter;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderFinances();
+  }
+
+  function deleteFinance(id) {
+    finances = finances.filter(f => f.id !== id);
+    saveAll();
+    renderFinances();
+  }
+
+  function renderFinances() {
+    let incJpy = 0;
+    let expJpy = 0;
+    finances.forEach(f => {
+      const j = toJpy(f.amount, f.currency);
+      if (f.type === 'income') incJpy += j;
+      else expJpy += j;
+    });
+    const netJpy = incJpy - expJpy;
+
+    document.getElementById('kpiIncome').textContent = fmtJpy(incJpy);
+    document.getElementById('kpiIncomeHkd').textContent = fmtHkd(incJpy);
+    document.getElementById('kpiExpense').textContent = fmtJpy(expJpy);
+    document.getElementById('kpiExpenseHkd').textContent = fmtHkd(expJpy);
+
+    const netEl = document.getElementById('kpiNet');
+    netEl.textContent = (netJpy < 0 ? '-' : '') + fmtJpy(Math.abs(netJpy));
+    netEl.className = 'kpi-val ' + (netJpy >= 0 ? 'green' : 'red');
+    document.getElementById('kpiNetHkd').textContent = (netJpy < 0 ? '-' : '') + fmtHkd(Math.abs(netJpy));
+    document.getElementById('kpiTxCount').textContent = finances.length;
+
+    const maxBar = Math.max(incJpy, expJpy, 1);
+    document.getElementById('barIncLabel').textContent = fmtJpy(incJpy);
+    document.getElementById('barExpLabel').textContent = fmtJpy(expJpy);
+    document.getElementById('barIncFill').style.width = ((incJpy / maxBar) * 100) + '%';
+    document.getElementById('barExpFill').style.width = ((expJpy / maxBar) * 100) + '%';
+
+    const filtered = finances.filter(f => {
+      if (finFilter === 'income') return f.type === 'income';
+      if (finFilter === 'expense') return f.type === 'expense';
+      if (finFilter === 'JPY') return f.currency === 'JPY';
+      if (finFilter === 'HKD') return f.currency === 'HKD';
+      return true;
+    });
+
+    const listEl = document.getElementById('financeList');
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty-state">No transactions recorded for this filter.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(f => {
+      const jpyEq = toJpy(f.amount, f.currency);
+      const origStr = f.currency === 'HKD'
+        ? `HK$${f.amount.toLocaleString('en-US')} (${fmtJpy(jpyEq)})`
+        : `¥${f.amount.toLocaleString('en-US')}`;
+      return `
+        <div class="list-item">
+          <div class="item-main">
+            <div class="item-title">
+              <span class="badge">${f.date}</span>
+              <span class="${f.type === 'income' ? 'green' : 'red'}">${f.type === 'income' ? '+' : '-'}${origStr}</span>
+            </div>
+            <div class="item-meta">${escapeHtml(f.category)} · ${escapeHtml(f.desc)}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteFinance(${f.id})">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---------------- BACKUP & RESET ----------------
+  function exportBackup() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      fxRate,
+      lessons,
+      packing,
+      finances
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hakuba_dashboard_backup_${todayStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.lessons)) lessons = data.lessons;
+        if (Array.isArray(data.packing)) packing = data.packing;
+        if (Array.isArray(data.finances)) finances = data.finances;
+        if (data.fxRate) {
+          fxRate = parseFloat(data.fxRate) || 20.51;
+          fxInput.value = fxRate;
+          localStorage.setItem(KEYS.rate, String(fxRate));
+        }
+        saveAll();
+        renderAll();
+      } catch (err) {
+        alert('Invalid backup JSON file.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function openResetModal() {
+    document.getElementById('resetModal').classList.add('show');
+  }
+
+  function closeResetModal() {
+    document.getElementById('resetModal').classList.remove('show');
+  }
+
+  function confirmResetAll() {
+    lessons = [];
+    packing = [];
+    finances = [];
+    saveAll();
+    closeResetModal();
+    renderAll();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderAll() {
+    renderLessons();
+    renderPacking();
+    renderFinances();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
