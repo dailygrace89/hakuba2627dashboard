@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hakuba Student Feedback & Certificate Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        page-break-after: always;
+      }
+      .print-sheet:last-child {
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-50 font-sans antialiased pb-24 selection:bg-sky-400 selection:text-slate-950">
+
+  <!-- Sticky Top App Header -->
+  <header class="no-print sticky top-0 z-30 relative overflow-hidden bg-gradient-to-b from-slate-950 via-sky-950 to-slate-900 border-b border-sky-800/60 backdrop-blur-md">
+    <!-- Custom Japanese Alps Skyline Silhouette -->
+    <svg class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-16 sm:h-20 opacity-45" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="appAlpsFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.05" />
+        </linearGradient>
+        <linearGradient id="appAlpsSnow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+      <!-- Distant Northern Alps Ridge -->
+      <path d="M0,120 L0,88 L110,46 L210,74 L340,22 L465,68 L585,18 L715,62 L840,26 L975,70 L1095,34 L1200,72 L1200,120 Z" fill="url(#appAlpsFar)" />
+      <!-- Snow-Capped Hakuba Sanzan Peaks (Shirouma, Shakushi, Yarigatake) -->
+      <path d="M340,22 L302,48 L324,44 L340,56 L356,43 L378,49 Z M585,18 L542,46 L567,42 L585,55 L604,41 L628,48 Z M840,26 L802,52 L824,48 L840,59 L856,47 L878,53 Z" fill="url(#appAlpsSnow)" />
+    </svg>
+
+    <div class="relative z-10 max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Hakuba Snow Sports School</h1>
+        <p class="text-xs text-sky-300 font-medium">Student Feedback &amp; Certificate Generator</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="toastBadge" class="hidden text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-2.5 py-1">
+          Saved
+        </span>
+        <a
+          href="index.html"
+          class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold rounded-xl px-3 py-2 transition inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Season Dashboard</span>
+        </a>
+        <button
+          type="button"
+          onclick="openClearModal()"
+          class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold rounded-xl px-3 py-2 transition"
+        >
+          Clear Form
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- ==================== INPUT FORM CARD ==================== -->
+    <section class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3.5">
+        <h2 class="text-sm font-bold text-white uppercase tracking-wider">Lesson & Student Details</h2>
+        <span class="text-[11px] text-slate-400">Live preview updates below</span>
+      </div>
+
+      <form id="feedbackForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" onsubmit="return false;">
+        <!-- 1. Student Name -->
+        <div>
+          <label for="studentName" class="block text-xs font-semibold text-slate-300 mb-1">1. Student Name</label>
+          <input
+            type="text"
+            id="studentName"
+            placeholder="e.g. Chloe Chan"
+            oninput="syncPreview()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+          />
+        </div>
+
+        <!-- 2. Ski Level Achieved -->
+        <div>
+          <label for="skiLevelSelect" class="block text-xs font-semibold text-slate-300 mb-1">2. Ski Level Achieved</label>
+          <select
+            id="skiLevelSelect"
+            onchange="handleLevelChange()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"
+          >
+            <option value="1|Level 1 — First Timer">Level 1 — First Timer</option>
+            <option value="2|Level 2 — Learn to Turn">Level 2 — Learn to Turn</option>
+            <option value="3|Level 3 — Pizza to French Fries">Level 3 — Pizza to French Fries</option>
+            <option value="4|Level 4 — Improve the Parallels">Level 4 — Improve the Parallels</option>
+            <option value="5|Level 5 — Tactics and Short Turns">Level 5 — Tactics and Short Turns</option>
+            <option value="6|Level 6 — Master the Mountain">Level 6 — Master the Mountain</option>
+            <option value="custom|Custom Level">Custom Level...</option>
+          </select>
+        </div>
+
+        <!-- Custom Level Input (Revealed only when Custom Level is selected) -->
+        <div id="customLevelWrap" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div>
+            <label for="customLevelNum" class="block text-xs font-medium text-sky-300 mb-1">Certificate Level Number / Label</label>
+            <input
+              type="text"
+              id="customLevelNum"
+              placeholder="e.g. 3+ or Kids Green"
+              oninput="syncPreview()"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+          <div>
+            <label for="customLevelFull" class="block text-xs font-medium text-sky-300 mb-1">Feedback Report Level Description</label>
+            <input
+              type="text"
+              id="customLevelFull"
+              placeholder="e.g. Level 3+ — Linked Parallel Turns"
+              oninput="syncPreview()"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+        </div>
+
+        <!-- Lesson Start Date & Finish Date (Multi-day Support) -->
+        <div>
+          <label for="startDate" class="block text-xs font-semibold text-slate-300 mb-1">Lesson Start Date</label>
+          <input
+            type="date"
+            id="startDate"
+            onchange="handleStartDateChange()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"
+          />
+        </div>
+
+        <div>
+          <label for="finishDate" class="block text-xs font-semibold text-slate-300 mb-1">Lesson Finish Date</label>
+          <input
+            type="date"
+            id="finishDate"
+            onchange="handleFinishDateChange()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"
+          />
+        </div>
+
+        <!-- 3. Instructor's Comments -->
+        <div class="sm:col-span-2">
+          <label for="instructorComments" class="block text-xs font-semibold text-slate-300 mb-1">3. Instructor’s Comments</label>
+          <textarea
+            id="instructorComments"
+            rows="3"
+            placeholder="Highlight strengths, terrain skied (e.g., Iimori, Happo-One, Goryu), balance, turn shape, and confidence..."
+            oninput="syncPreview()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- 4. For Next Time -->
+        <div class="sm:col-span-2">
+          <label for="forNextTime" class="block text-xs font-semibold text-slate-300 mb-1">4. For Next Time</label>
+          <textarea
+            id="forNextTime"
+            rows="3"
+            placeholder="Focus drills, stance tips, pole plant timing, or next terrain progression goals..."
+            oninput="syncPreview()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- Collapsible Pictures / Videos Links (If Any) -->
+        <div class="sm:col-span-2">
+          <button
+            type="button"
+            id="mediaToggleBtn"
+            aria-expanded="false"
+            onclick="toggleMediaLinks()"
+            class="w-full flex items-center justify-between bg-slate-950 hover:bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-left transition"
+          >
+            <span class="flex items-center gap-2 text-xs font-semibold text-sky-300">
+              <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+              <span>Pictures / Videos Links (If Any)</span>
+            </span>
+            <span id="mediaToggleIndicator" class="text-xs font-bold text-slate-400">+ Expand</span>
+          </button>
+
+          <div id="mediaLinksPanel" class="hidden mt-2 bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div>
+              <label for="mediaUrls" class="block text-xs font-medium text-slate-300 mb-1">
+                Download / Gallery Links (one link per line)
+              </label>
+              <textarea
+                id="mediaUrls"
+                rows="2"
+                placeholder="https://drive.google.com/...&#10;https://www.icloud.com/photos/..."
+                oninput="syncPreview()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              ></textarea>
+            </div>
+            <div>
+              <label for="mediaNote" class="block text-xs font-medium text-slate-300 mb-1">Media Note (Optional)</label>
+              <input
+                type="text"
+                id="mediaNote"
+                placeholder="e.g. Action clips from Happo-One & slow-mo turn analysis"
+                oninput="syncPreview()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Save to Local History Button -->
+        <div class="sm:col-span-2 flex items-end pt-0.5">
+          <button
+            type="button"
+            onclick="saveToHistory()"
+            class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold text-sm rounded-xl py-2.5 px-4 transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Save Student Record
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== PDF DOWNLOAD & PRINT ACTIONS ==================== -->
+    <section class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white uppercase tracking-wider">Generate PDF & Share</h2>
+        <span id="pdfStatus" class="text-xs font-medium text-sky-400"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          onclick="downloadPdf('both')"
+          class="bg-sky-400 hover:bg-sky-300 active:scale-[0.99] text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl py-3 px-3 transition shadow-sm shadow-sky-400/20"
+        >
+          Download Both (PDF)
+        </button>
+        <button
+          type="button"
+          onclick="downloadPdf('feedback')"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs sm:text-sm rounded-xl py-3 px-3 transition"
+        >
+          Feedback PDF Only
+        </button>
+        <button
+          type="button"
+          onclick="downloadPdf('certificate')"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs sm:text-sm rounded-xl py-3 px-3 transition"
+        >
+          Certificate PDF Only
+        </button>
+      </div>
+
+      <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs text-slate-400">
+        <span>On iPhone Safari/Chrome, you can also print or share directly:</span>
+        <button
+          type="button"
+          onclick="triggerNativePrint('both')"
+          class="text-sky-400 hover:text-sky-300 font-semibold underline shrink-0"
+        >
+          iOS Print / Save PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== DOCUMENT PREVIEW TOGGLE ==================== -->
+    <div class="no-print flex items-center justify-between gap-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Document Preview</span>
+      <div class="inline-flex rounded-xl bg-slate-900 border border-slate-800 p-1 text-xs">
+        <button type="button" onclick="setPreviewMode('all', this)" class="prev-tab px-2.5 py-1 rounded-lg font-bold bg-sky-400 text-slate-950">Show Both</button>
+        <button type="button" onclick="setPreviewMode('feedback', this)" class="prev-tab px-2.5 py-1 rounded-lg font-semibold text-slate-400">1. Feedback</button>
+        <button type="button" onclick="setPreviewMode('certificate', this)" class="prev-tab px-2.5 py-1 rounded-lg font-semibold text-slate-400">2. Certificate</button>
+      </div>
+    </div>
+
+    <!-- ==================== DOCUMENT 1: STUDENT FEEDBACK FORM ==================== -->
+    <div id="printBundle" class="space-y-6">
+      <article
+        id="docFeedback"
+        class="print-sheet bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-200"
+      >
+        <!-- Top Alpine Banner with Layered Hakuba Three Peaks Illustration -->
+        <div class="relative overflow-hidden bg-gradient-to-b from-slate-950 via-sky-900 to-sky-800 text-white px-6 pt-5 pb-11 sm:pb-12">
+          <!-- Crisp Snowflakes & Alpine Sun Glow -->
+          <div class="pointer-events-none absolute -top-10 right-16 w-44 h-44 rounded-full bg-sky-300/15 blur-2xl"></div>
+
+          <!-- Layered Japanese Alps (Hakuba Sanzan) Vector Artwork -->
+          <svg class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-24 sm:h-28" viewBox="0 0 900 140" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="reportRidgeBack" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.85" />
+              </linearGradient>
+              <linearGradient id="reportRidgeFront" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#082f49" stop-opacity="0.98" />
+              </linearGradient>
+              <linearGradient id="reportSnowCap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+                <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.82" />
+              </linearGradient>
+            </defs>
+
+            <!-- Back Alpine Range -->
+            <path d="M0,140 L0,96 L85,54 L175,86 L285,32 L390,78 L495,22 L605,74 L710,36 L815,82 L900,48 L900,140 Z" fill="url(#reportRidgeBack)" />
+            <!-- Back Snow Caps -->
+            <path d="M285,32 L252,54 L270,50 L285,61 L301,49 L318,55 Z M495,22 L456,49 L478,45 L495,58 L513,44 L534,50 Z M710,36 L676,58 L694,54 L710,64 L726,53 L743,59 Z" fill="url(#reportSnowCap)" opacity="0.7" />
+
+            <!-- Foreground Hakuba Sanzan Peaks -->
+            <path d="M0,140 L0,112 L125,68 L235,104 L365,42 L480,96 L615,38 L745,94 L835,62 L900,92 L900,140 Z" fill="url(#reportRidgeFront)" />
+            <!-- Foreground Crisp Snow Caps & Ridge Highlights -->
+            <path d="M365,42 L322,71 L345,66 L365,80 L385,65 L407,72 Z M615,38 L570,68 L594,63 L615,78 L636,62 L660,70 Z M125,68 L94,88 L112,84 L125,93 L139,84 L156,89 Z M835,62 L808,80 L824,77 L835,85 L847,76 L862,81 Z" fill="url(#reportSnowCap)" />
+
+            <!-- Subtle Pine Tree Line & Slopes Base -->
+            <path d="M0,140 L0,126 Q225,116 450,126 T900,122 L900,140 Z" fill="#ffffff" opacity="0.14" />
+          </svg>
+
+          <!-- Banner Text Row -->
+          <div class="relative z-10 flex items-start sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-300">Hakuba Valley • Nagano, Japan</div>
+              <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5 drop-shadow-sm">Hakuba Snow Sports School</h3>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block bg-slate-950/55 backdrop-blur-xs border border-white/30 rounded-lg px-3 py-1.5 text-xs font-bold tracking-wide shadow-sm">
+                Student Progress Report
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-5">
+          <!-- Student Metadata Summary Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Student Name</div>
+              <div id="prevFbStudent" class="text-base font-extrabold text-slate-900 mt-0.5 break-words">Student Name</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ski Level Achieved</div>
+              <div id="prevFbLevel" class="text-sm font-bold text-sky-900 mt-0.5">Level 1 — First Timer</div>
+            </div>
+            <div>
+              <div id="prevFbDateLabel" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lesson Date</div>
+              <div id="prevFbDate" class="text-sm font-semibold text-slate-800 mt-0.5">December 6, 2026</div>
+            </div>
+          </div>
+
+          <!-- Instructor's Comments Block -->
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-950">Instructor’s Comments</h4>
+            </div>
+            <div class="bg-sky-50/50 border border-sky-100 rounded-xl p-4 min-h-[105px]">
+              <p id="prevFbComments" class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">Great effort on the slopes today! Focused on balanced athletic stance, smooth speed control, and confident turns across Hakuba terrain.</p>
+            </div>
+          </div>
+
+          <!-- For Next Time Block -->
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">For Next Time</h4>
+            </div>
+            <div class="bg-amber-50/40 border border-amber-200/70 rounded-xl p-4 min-h-[95px]">
+              <p id="prevFbNext" class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">Continue practicing rhythmic turn transitions and maintaining forward shin pressure as we progress to steeper groomed runs.</p>
+            </div>
+          </div>
+
+          <!-- Optional Pictures & Videos Links Block (Shown only when filled) -->
+          <div id="prevFbMediaSection" class="hidden space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Pictures &amp; Videos</h4>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+              <p id="prevFbMediaNote" class="hidden text-xs font-medium text-slate-600"></p>
+              <div id="prevFbMediaLinks" class="space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- Footer Sign-off (Blank space above line for manual/e-signature) -->
+          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Instructor Signature</div>
+              <div class="h-11 w-48 border-b border-slate-400 mt-1"></div>
+              <div class="text-xs font-bold text-slate-900 mt-1.5">JANE LEE</div>
+              <div class="text-[11px] text-slate-500">Ski Instructor • Hakuba Snow Sports School</div>
+            </div>
+            <div class="sm:text-right">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Date Issued</div>
+              <div id="prevFbDateFooter" class="text-xs font-semibold text-slate-800 mt-0.5">December 6, 2026</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== DOCUMENT 2: CERTIFICATE OF ACCOMPLISHMENT ==================== -->
+      <article
+        id="docCertificate"
+        class="print-sheet bg-gradient-to-b from-slate-50 via-white to-sky-50/40 text-slate-900 rounded-2xl shadow-2xl p-4 sm:p-6 border border-slate-200"
+      >
+        <!-- Outer Ornamental Frame -->
+        <div class="border-4 border-double border-sky-900/80 rounded-xl p-6 sm:p-10 text-center relative">
+          <!-- Subtle Corner Accents -->
+          <div class="w-4 h-4 border-t-2 border-l-2 border-amber-500 absolute top-2.5 left-2.5"></div>
+          <div class="w-4 h-4 border-t-2 border-r-2 border-amber-500 absolute top-2.5 right-2.5"></div>
+          <div class="w-4 h-4 border-b-2 border-l-2 border-amber-500 absolute bottom-2.5 left-2.5"></div>
+          <div class="w-4 h-4 border-b-2 border-r-2 border-amber-500 absolute bottom-2.5 right-2.5"></div>
+
+          <!-- Emblem & School Header -->
+          <div class="inline-flex items-center justify-center w-20 h-14 rounded-2xl bg-gradient-to-b from-sky-950 to-slate-900 border border-sky-800/60 mb-3 shadow-sm overflow-hidden">
+            <svg class="w-full h-full" viewBox="0 0 120 72" aria-hidden="true">
+              <circle cx="92" cy="20" r="8" fill="#fbbf24" opacity="0.85" />
+              <path d="M0,72 L24,34 L44,54 L64,20 L86,52 L102,32 L120,72 Z" fill="#0284c7" opacity="0.55" />
+              <path d="M12,72 L40,30 L60,52 L82,24 L112,72 Z" fill="#0f172a" />
+              <path d="M40,30 L30,45 L36,43 L40,48 L45,42 L50,45 Z M82,24 L71,40 L78,38 L82,44 L87,37 L93,40 Z" fill="#ffffff" />
+            </svg>
+          </div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.25em] text-sky-800">Hakuba Snow Sports School</div>
+          <h3 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mt-1">
+            Certificate of Accomplishment
+          </h3>
+          <div class="w-24 h-0.5 bg-amber-500 mx-auto my-5"></div>
+
+          <!-- Core Accomplishment Statement -->
+          <div class="max-w-lg mx-auto space-y-3 my-6">
+            <p class="text-base sm:text-lg text-slate-600 font-medium">Congratulations to</p>
+
+            <div class="py-1.5 px-4 border-b-2 border-slate-800 inline-block min-w-[240px] sm:min-w-[320px]">
+              <span id="prevCertStudent" class="font-serif text-3xl sm:text-4xl font-bold text-sky-950 tracking-wide">
+                ____________________
+              </span>
+            </div>
+
+            <p class="text-base sm:text-lg text-slate-700 leading-relaxed pt-2">
+              for completing
+              <span class="font-bold text-sky-950 border-b-2 border-amber-500 px-2 pb-0.5">
+                Ski Level <span id="prevCertLevel">1</span>
+              </span>
+              lessons in Hakuba, Japan
+            </p>
+          </div>
+
+          <!-- Signature & Date Block (Blank signature space for manual/e-signing) -->
+          <div class="mt-10 pt-6 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-6 items-end text-left max-w-lg mx-auto">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Signed by</div>
+              <div class="h-12 border-b border-slate-400 mt-1"></div>
+              <div class="mt-2">
+                <div class="text-sm font-extrabold tracking-wide text-slate-900">JANE LEE</div>
+                <div class="text-xs font-medium text-slate-600">Ski Instructor</div>
+                <div class="text-xs font-semibold text-sky-900">Hakuba Snow Sports School</div>
+              </div>
+            </div>
+
+            <div class="sm:text-right">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</div>
+              <div id="prevCertDate" class="text-sm font-bold text-slate-900 border-b border-slate-300 pb-1 inline-block min-w-[160px]">
+                December 6, 2026
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ==================== SAVED STUDENT RECORDS HISTORY ==================== -->
+    <section class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Saved Student Records</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Tap any record to reload it into the editor &amp; PDF generator</p>
+        </div>
+        <span id="historyCount" class="text-xs font-bold bg-slate-800 text-sky-400 px-2.5 py-1 rounded-full">0</span>
+      </div>
+      <div id="historyList" class="space-y-2"></div>
+    </section>
+
+  </main>
+
+  <!-- Custom Clear Confirmation Modal -->
+  <div id="clearModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 max-w-sm w-full shadow-2xl">
+      <h3 class="text-base font-bold text-white mb-2">Clear Current Form?</h3>
+      <p class="text-xs text-slate-400 leading-relaxed mb-4">
+        This resets the current input fields so you can enter a new student. Any records you already saved to history remain untouched.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeClearModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold rounded-xl py-2.5 transition">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmClearForm()" class="bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold rounded-xl py-2.5 transition">
+          Clear Fields
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Locked LocalStorage Keys
+    const STORAGE_KEY = 'hakuba_2627_student_feedback';
+    const DRAFT_KEY = 'hakuba_feedback_draft';
+
+    // Safe Storage Helper (Prevents crashes if localStorage is restricted)
+    const memStore = {};
+    function readStorageJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return memStore[key] !== undefined ? memStore[key] : fallback;
+      }
+    }
+    function writeStorageJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        memStore[key] = val;
+      }
+    }
+
+    let savedReports = readStorageJson(STORAGE_KEY, []);
+    let activePreviewMode = 'all';
+
+    // Initialize today's date in YYYY-MM-DD (Local timezone safe)
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const todayIso = getLocalTodayIso();
+    document.getElementById('startDate').value = todayIso;
+    document.getElementById('finishDate').value = todayIso;
+    document.getElementById('finishDate').min = todayIso;
+
+    function parseIsoParts(isoStr) {
+      if (!isoStr) return null;
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return null;
+      return {
+        year: Number(parts[0]),
+        month: Number(parts[1]),
+        day: Number(parts[2]),
+        date: new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+      };
+    }
+
+    function formatDisplayDate(isoStr) {
+      const parsed = parseIsoParts(isoStr);
+      if (!parsed) return isoStr || '';
+      return parsed.date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    // Smart formatting for Report ("December 6, 2026 – December 9, 2026") & Certificate ("December 6 – December 9, 2026")
+    function formatLessonDates(startIso, finishIso) {
+      const sIso = startIso || todayIso;
+      const fIso = finishIso || sIso;
+
+      if (!finishIso || sIso === fIso) {
+        const single = formatDisplayDate(sIso);
+        return {
+          isMultiDay: false,
+          reportRange: single,
+          certRange: single,
+          issuedDate: single,
+          fileTag: sIso
+        };
+      }
+
+      const sParsed = parseIsoParts(sIso);
+      const fParsed = parseIsoParts(fIso);
+      const fullStart = formatDisplayDate(sIso);
+      const fullFinish = formatDisplayDate(fIso);
+
+      let certRange = `${fullStart} – ${fullFinish}`;
+      if (sParsed && fParsed && sParsed.year === fParsed.year) {
+        const startMonthDay = sParsed.date.toLocaleDateString('en-US', {
+          month: 'long',
+          day: 'numeric'
+        });
+        certRange = `${startMonthDay} – ${fullFinish}`;
+      }
+
+      return {
+        isMultiDay: true,
+        reportRange: `${fullStart} – ${fullFinish}`,
+        certRange,
+        issuedDate: fullFinish,
+        fileTag: `${sIso}_to_${fIso}`
+      };
+    }
+
+    function handleStartDateChange() {
+      const startEl = document.getElementById('startDate');
+      const finishEl = document.getElementById('finishDate');
+      const startVal = startEl.value || todayIso;
+
+      finishEl.min = startVal;
+      if (!finishEl.value || finishEl.value < startVal) {
+        finishEl.value = startVal;
+      }
+      syncPreview();
+    }
+
+    function handleFinishDateChange() {
+      const startEl = document.getElementById('startDate');
+      const finishEl = document.getElementById('finishDate');
+      if (startEl.value && finishEl.value && finishEl.value < startEl.value) {
+        finishEl.value = startEl.value;
+      }
+      syncPreview();
+    }
+
+    function handleLevelChange() {
+      const val = document.getElementById('skiLevelSelect').value;
+      const customWrap = document.getElementById('customLevelWrap');
+      if (val.startsWith('custom|')) {
+        customWrap.classList.remove('hidden');
+      } else {
+        customWrap.classList.add('hidden');
+      }
+      syncPreview();
+    }
+
+    function toggleMediaLinks(forceOpen) {
+      const panel = document.getElementById('mediaLinksPanel');
+      const btn = document.getElementById('mediaToggleBtn');
+      const indicator = document.getElementById('mediaToggleIndicator');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+
+      if (shouldOpen) {
+        panel.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        indicator.textContent = '− Collapse';
+      } else {
+        panel.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        indicator.textContent = '+ Expand';
+      }
+    }
+
+    function getFormState() {
+      const studentName = document.getElementById('studentName').value.trim();
+      const rawLevel = document.getElementById('skiLevelSelect').value;
+      const [certCode, fullLevel] = rawLevel.split('|');
+
+      let certLevelText = certCode;
+      let reportLevelText = fullLevel;
+
+      if (certCode === 'custom') {
+        certLevelText = document.getElementById('customLevelNum').value.trim() || '___';
+        reportLevelText = document.getElementById('customLevelFull').value.trim() || 'Custom Ski Level';
+      }
+
+      const comments = document.getElementById('instructorComments').value.trim();
+      const nextTime = document.getElementById('forNextTime').value.trim();
+      const mediaUrls = document.getElementById('mediaUrls').value.trim();
+      const mediaNote = document.getElementById('mediaNote').value.trim();
+      const startDate = document.getElementById('startDate').value || todayIso;
+      const finishDate = document.getElementById('finishDate').value || startDate;
+      const dateSummary = formatLessonDates(startDate, finishDate);
+
+      return {
+        studentName,
+        rawLevel,
+        customNum: document.getElementById('customLevelNum').value.trim(),
+        customFull: document.getElementById('customLevelFull').value.trim(),
+        certLevelText,
+        reportLevelText,
+        comments,
+        nextTime,
+        mediaUrls,
+        mediaNote,
+        startDate,
+        finishDate,
+        dateSummary
+      };
+    }
+
+    function saveDraft(state) {
+      writeStorageJson(DRAFT_KEY, {
+        studentName: state.studentName,
+        rawLevel: state.rawLevel,
+        customNum: state.customNum,
+        customFull: state.customFull,
+        comments: state.comments,
+        nextTime: state.nextTime,
+        mediaUrls: state.mediaUrls,
+        mediaNote: state.mediaNote,
+        startDate: state.startDate,
+        finishDate: state.finishDate
+      });
+    }
+
+    function restoreDraft() {
+      const draft = readStorageJson(DRAFT_KEY, null);
+      if (!draft) return;
+
+      document.getElementById('studentName').value = draft.studentName || '';
+      document.getElementById('skiLevelSelect').value = draft.rawLevel || '1|Level 1 — First Timer';
+      document.getElementById('customLevelNum').value = draft.customNum || '';
+      document.getElementById('customLevelFull').value = draft.customFull || '';
+      document.getElementById('instructorComments').value = draft.comments || '';
+      document.getElementById('forNextTime').value = draft.nextTime || '';
+      document.getElementById('mediaUrls').value = draft.mediaUrls || '';
+      document.getElementById('mediaNote').value = draft.mediaNote || '';
+
+      const sDate = draft.startDate || todayIso;
+      const fDate = draft.finishDate && draft.finishDate >= sDate ? draft.finishDate : sDate;
+      document.getElementById('startDate').value = sDate;
+      document.getElementById('finishDate').value = fDate;
+      document.getElementById('finishDate').min = sDate;
+
+      if (draft.rawLevel && draft.rawLevel.startsWith('custom|')) {
+        document.getElementById('customLevelWrap').classList.remove('hidden');
+      }
+      if (draft.mediaUrls || draft.mediaNote) {
+        toggleMediaLinks(true);
+      }
+    }
+
+    function syncPreview() {
+      const s = getFormState();
+      saveDraft(s);
+
+      // Feedback Report fields
+      document.getElementById('prevFbStudent').textContent = s.studentName || 'Student Name';
+      document.getElementById('prevFbLevel').textContent = s.reportLevelText;
+      document.getElementById('prevFbDateLabel').textContent = s.dateSummary.isMultiDay ? 'Lesson Dates' : 'Lesson Date';
+      document.getElementById('prevFbDate').textContent = s.dateSummary.reportRange;
+      document.getElementById('prevFbDateFooter').textContent = s.dateSummary.issuedDate;
+
+      document.getElementById('prevFbComments').textContent = s.comments ||
+        'Great effort on the slopes today! Focused on balanced athletic stance, smooth speed control, and confident turns across Hakuba terrain.';
+
+      document.getElementById('prevFbNext').textContent = s.nextTime ||
+        'Continue practicing rhythmic turn transitions and maintaining forward shin pressure as we progress to steeper groomed runs.';
+
+      // Conditional Pictures & Videos Section
+      const mediaSection = document.getElementById('prevFbMediaSection');
+      const mediaNoteEl = document.getElementById('prevFbMediaNote');
+      const mediaLinksEl = document.getElementById('prevFbMediaLinks');
+      const urlLines = s.mediaUrls
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      if (urlLines.length > 0 || s.mediaNote) {
+        mediaSection.classList.remove('hidden');
+
+        if (s.mediaNote) {
+          mediaNoteEl.textContent = s.mediaNote;
+          mediaNoteEl.classList.remove('hidden');
+        } else {
+          mediaNoteEl.classList.add('hidden');
+        }
+
+        mediaLinksEl.innerHTML = urlLines.map(raw => {
+          const href = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+          return `
+            <a
+              href="${escapeHtml(href)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block text-xs font-semibold text-sky-800 underline break-all"
+            >
+              ${escapeHtml(raw)}
+            </a>
+          `;
+        }).join('');
+      } else {
+        mediaSection.classList.add('hidden');
+        mediaLinksEl.innerHTML = '';
+      }
+
+      // Certificate fields
+      document.getElementById('prevCertStudent').textContent = s.studentName || '____________________';
+      document.getElementById('prevCertLevel').textContent = s.certLevelText;
+      document.getElementById('prevCertDate').textContent = s.dateSummary.certRange;
+    }
+
+    function setPreviewMode(mode, btn) {
+      activePreviewMode = mode;
+      document.querySelectorAll('.prev-tab').forEach(b => {
+        b.classList.remove('bg-sky-400', 'text-slate-950', 'font-bold');
+        b.classList.add('text-slate-400', 'font-semibold');
+      });
+      if (btn) {
+        btn.classList.remove('text-slate-400', 'font-semibold');
+        btn.classList.add('bg-sky-400', 'text-slate-950', 'font-bold');
+      }
+
+      const fbEl = document.getElementById('docFeedback');
+      const certEl = document.getElementById('docCertificate');
+      if (mode === 'feedback') {
+        fbEl.classList.remove('hidden');
+        certEl.classList.add('hidden');
+      } else if (mode === 'certificate') {
+        fbEl.classList.add('hidden');
+        certEl.classList.remove('hidden');
+      } else {
+        fbEl.classList.remove('hidden');
+        certEl.classList.remove('hidden');
+      }
+    }
+
+    function showToast(text) {
+      const badge = document.getElementById('toastBadge');
+      badge.textContent = text;
+      badge.classList.remove('hidden');
+      setTimeout(() => badge.classList.add('hidden'), 2400);
+    }
+
+    // ==================== PDF GENERATION & NATIVE PRINT ====================
+    async function downloadPdf(target) {
+      const state = getFormState();
+      const safeName = (state.studentName || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const dateTag = state.dateSummary.fileTag || todayIso;
+
+      // Fallback to native iOS Print/Save-to-PDF if html2pdf failed to load offline
+      if (typeof html2pdf === 'undefined') {
+        triggerNativePrint(target);
+        return;
+      }
+
+      const statusEl = document.getElementById('pdfStatus');
+      statusEl.textContent = 'Generating PDF...';
+
+      const prevMode = activePreviewMode;
+      const fbEl = document.getElementById('docFeedback');
+      const certEl = document.getElementById('docCertificate');
+
+      // Temporarily show target element(s) so html2canvas renders cleanly
+      fbEl.classList.remove('hidden');
+      certEl.classList.remove('hidden');
+
+      let sourceEl = document.getElementById('printBundle');
+      let fileName = `Hakuba_Report_and_Certificate_${safeName}_${dateTag}.pdf`;
+
+      if (target === 'feedback') {
+        sourceEl = fbEl;
+        fileName = `Hakuba_Feedback_${safeName}_${dateTag}.pdf`;
+      } else if (target === 'certificate') {
+        sourceEl = certEl;
+        fileName = `Hakuba_Certificate_${safeName}_${dateTag}.pdf`;
+      }
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      };
+
+      try {
+        await html2pdf().set(opt).from(sourceEl).save();
+        statusEl.textContent = 'PDF Ready!';
+        setTimeout(() => { statusEl.textContent = ''; }, 3000);
+      } catch (err) {
+        statusEl.textContent = '';
+        triggerNativePrint(target);
+      } finally {
+        setPreviewMode(prevMode, document.querySelector(`.prev-tab[onclick*="'${prevMode}'"]`));
+      }
+    }
+
+    function triggerNativePrint(target) {
+      const prevMode = activePreviewMode;
+      const fbEl = document.getElementById('docFeedback');
+      const certEl = document.getElementById('docCertificate');
+
+      if (target === 'feedback') {
+        fbEl.classList.remove('hidden');
+        certEl.classList.add('hidden');
+      } else if (target === 'certificate') {
+        fbEl.classList.add('hidden');
+        certEl.classList.remove('hidden');
+      } else {
+        fbEl.classList.remove('hidden');
+        certEl.classList.remove('hidden');
+      }
+
+      window.print();
+      setPreviewMode(prevMode, document.querySelector(`.prev-tab[onclick*="'${prevMode}'"]`));
+    }
+
+    // ==================== SAVED STUDENT HISTORY ====================
+    function formatRecordDateRange(rec) {
+      const start = rec.startDate || rec.isoDate || todayIso;
+      const finish = rec.finishDate || start;
+      return start === finish ? start : `${start} → ${finish}`;
+    }
+
+    function saveToHistory() {
+      const s = getFormState();
+      const record = {
+        id: Date.now(),
+        studentName: s.studentName || 'Unnamed Student',
+        rawLevel: s.rawLevel,
+        customNum: s.customNum,
+        customFull: s.customFull,
+        certLevelText: s.certLevelText,
+        reportLevelText: s.reportLevelText,
+        comments: s.comments,
+        nextTime: s.nextTime,
+        mediaUrls: s.mediaUrls,
+        mediaNote: s.mediaNote,
+        startDate: s.startDate,
+        finishDate: s.finishDate
+      };
+      savedReports.unshift(record);
+      writeStorageJson(STORAGE_KEY, savedReports);
+      renderHistory();
+      showToast('Student Saved');
+    }
+
+    function loadRecord(id) {
+      const rec = savedReports.find(r => r.id === id);
+      if (!rec) return;
+
+      document.getElementById('studentName').value = rec.studentName === 'Unnamed Student' ? '' : rec.studentName;
+      document.getElementById('skiLevelSelect').value = rec.rawLevel || '1|Level 1 — First Timer';
+      document.getElementById('customLevelNum').value = rec.customNum || '';
+      document.getElementById('customLevelFull').value = rec.customFull || '';
+      document.getElementById('instructorComments').value = rec.comments || '';
+      document.getElementById('forNextTime').value = rec.nextTime || '';
+      document.getElementById('mediaUrls').value = rec.mediaUrls || '';
+      document.getElementById('mediaNote').value = rec.mediaNote || '';
+
+      const sDate = rec.startDate || rec.isoDate || todayIso;
+      const fDate = rec.finishDate && rec.finishDate >= sDate ? rec.finishDate : sDate;
+      document.getElementById('startDate').value = sDate;
+      document.getElementById('finishDate').value = fDate;
+      document.getElementById('finishDate').min = sDate;
+
+      toggleMediaLinks(Boolean(rec.mediaUrls || rec.mediaNote));
+      handleLevelChange();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Loaded Record');
+    }
+
+    function deleteRecord(id, event) {
+      event.stopPropagation();
+      savedReports = savedReports.filter(r => r.id !== id);
+      writeStorageJson(STORAGE_KEY, savedReports);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      document.getElementById('historyCount').textContent = savedReports.length;
+      const listEl = document.getElementById('historyList');
+
+      if (!savedReports.length) {
+        listEl.innerHTML = '<div class="text-center text-slate-500 text-xs py-5 border border-dashed border-slate-800 rounded-xl">No student records saved yet. Tap "Save Student Record" above to keep a copy.</div>';
+        return;
+      }
+
+      listEl.innerHTML = savedReports.map(r => `
+        <div
+          onclick="loadRecord(${r.id})"
+          class="bg-slate-950 hover:bg-slate-800/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3 cursor-pointer transition"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-white truncate">${escapeHtml(r.studentName)}</div>
+            <div class="text-xs text-slate-400 mt-0.5 truncate">
+              <span class="text-sky-400 font-semibold">${escapeHtml(r.reportLevelText)}</span> · ${escapeHtml(formatRecordDateRange(r))}
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold text-sky-300 bg-sky-400/10 border border-sky-400/30 rounded-lg px-2 py-1">Load</span>
+            <button
+              type="button"
+              onclick="deleteRecord(${r.id}, event)"
+              aria-label="Delete saved report"
+              class="bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-bold rounded-lg px-2.5 py-1 transition"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== CLEAR FORM MODAL ====================
+    function openClearModal() {
+      const modal = document.getElementById('clearModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClearModal() {
+      const modal = document.getElementById('clearModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearForm() {
+      document.getElementById('studentName').value = '';
+      document.getElementById('skiLevelSelect').value = '1|Level 1 — First Timer';
+      document.getElementById('customLevelNum').value = '';
+      document.getElementById('customLevelFull').value = '';
+      document.getElementById('instructorComments').value = '';
+      document.getElementById('forNextTime').value = '';
+      document.getElementById('mediaUrls').value = '';
+      document.getElementById('mediaNote').value = '';
+      document.getElementById('startDate').value = todayIso;
+      document.getElementById('finishDate').value = todayIso;
+      document.getElementById('finishDate').min = todayIso;
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch (e) {
+        delete memStore[DRAFT_KEY];
+      }
+      toggleMediaLinks(false);
+      handleLevelChange();
+      closeClearModal();
+      showToast('Form Cleared');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initial restore & render
+    restoreDraft();
+    syncPreview();
+    renderHistory();
+  </script>
+</body>
+</html>
